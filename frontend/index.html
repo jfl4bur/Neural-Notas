@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neural Notes 3D</title>
+        <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="./node_modules/easymde/dist/easymde.min.css">
+    <link rel="stylesheet" href="./node_modules/easymde/dist/easymde.min.css">
+</head>
+<body>
+    <div class="stars" id="stars"></div>
+    <canvas id="scene-canvas"></canvas>
+
+    <header class="header">
+        <div class="logo">
+            <div class="logo-icon"></div>
+            <span>Neural Notes 3D</span>
+        </div>
+        <div class="header-right-controls">
+            <button class="round-btn" id="options-btn" title="Opciones">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-settings"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1.51-1V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+            </button>
+        </div>
+    </header>
+
+    <div class="bottom-controls">
+        <button class="round-btn" id="new-note-btn" title="Nueva Nota">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+        </button>
+        <button class="round-btn" id="search-list-btn" title="Buscar y Listar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        </button>
+        <button class="round-btn" id="connect-mode-btn" title="Conectar Notas">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.72"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.72-1.72"></path></svg>
+        </button>
+        <button class="round-btn" id="reset-view-btn" title="Reiniciar Vista">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v6h6"></path><path d="M21 22v-6h-6"></path><path d="M3 11.5A9 9 0 0 1 12 3a9 9 0 0 1 9 9.5"></path><path d="M21 12.5a9 9-0 0 1-9 9 9 9 0 0 1-9-9.5"></path></svg>
+        </button>
+        <!-- Botones de Exportar/Importar movidos al panel de opciones -->
+    </div>
+
+    <div id="note-modal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <div class="resizer" id="resizer-handle"></div>
+            <div class="modal-header">
+                <h2 id="modal-title">Crear Nota</h2>
+                <div class="modal-header-controls">
+                    <div class="modal-view-options">
+                        <button class="options-btn">⋮</button>
+                        <div class="options-menu hidden">
+                            <button data-view="center">
+                                <span class="check-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span>
+                                Central
+                            </button>
+                            <button data-view="side">
+                                <span class="check-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span>
+                                Lateral
+                            </button>
+                            <button data-view="fullscreen">
+                                <span class="check-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span>
+                                Completa
+                            </button>
+                        </div>
+                    </div>
+                    <button class="close-btn">&times;</button>
+                </div>
+            </div>
+            <form id="note-form">
+                <input type="hidden" id="note-id">
+                <input type="text" id="note-title" placeholder="Título de la nota...">
+                <textarea id="note-content" placeholder="Escribe tu nota aquí..."></textarea>
+                <details id="attachments-toggle" class="info-toggle" open>
+                    <summary>
+                        <div class="meta-item">
+                            <span>Adjuntos</span>
+                            <strong id="attachments-count">0</strong>
+                        </div>
+                    </summary>
+                    <div class="attachments-content">
+                        <div id="file-upload-area" class="file-upload-area-modal">
+                            <input type="file" id="note-file" accept="image/*,video/*,.pdf" multiple>
+                            <p>Arrastra archivos aquí o haz clic para seleccionar</p>
+                        </div>
+                        <div id="file-preview" class="file-preview-modal"></div>
+                    </div>
+                </details>
+                <div id="connect-to-note-section" class="hidden">
+                    <label for="connect-to-note-select">Conectar a nota existente:</label>
+                    <select id="connect-to-note-select">
+                        <option value="">-- Seleccionar nota --</option>
+                    </select>
+                </div>
+                <div id="note-connections-display" class="hidden">
+                    <details class="info-toggle">
+                        <summary>
+                            <div class="meta-item">
+                                <span>Conexiones</span>
+                                <strong>0</strong> <!-- Initial count -->
+                            </div>
+                        </summary>
+                        <ul id="note-connections-list"></ul>
+                    </details>
+                </div>
+                <div class="modal-actions">
+                    <button type="submit" id="save-note-btn">Guardar</button>
+                    <button type="button" id="delete-note-btn" class="hidden">Eliminar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="list-modal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <button class="close-btn">&times;</button>
+            <h2>Notas</h2>
+            <input type="text" id="search-input" placeholder="Buscar notas...">
+            <ul id="notes-list"></ul>
+        </div>
+    </div>
+
+    <!-- New Options Modal -->
+    <div id="options-modal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-settings">
+                    <circle cx="12" cy="12" r="3"></circle>
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1.51-1V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                </svg>Opciones</h2>
+                <button class="close-btn" id="options-modal-close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <details class="map-options-toggle" open>
+                    <summary>Mapa 3D</summary>
+                    <div>
+                        <div class="option-item">
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="toggle-connections">
+                                <span class="slider round"></span>
+                            </label>
+                            <span>Mostrar líneas de conexión</span>
+                        </div>
+                    </div>
+                </details>
+                <details class="map-options-toggle" open>
+                    <summary>Base de datos</summary>
+                    <div>
+                        <div class="option-item">
+                            <button class="round-btn" id="export-btn" title="Exportar">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                            </button>
+                            <span>Exportar Notas</span>
+                        </div>
+                        <div class="option-item">
+                            <button class="round-btn" id="import-btn" title="Importar">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                            </button>
+                            <span>Importar Notas</span>
+                        </div>
+                    </div>
+                </details>
+                <!-- More options will go here -->
+            </div>
+        </div>
+    </div>
+    
+    <input type="file" id="import-file-input" style="display: none;" accept=".json">
+
+    <div id="info-box" class="hidden"></div>
+
+    <script src="./node_modules/easymde/dist/easymde.min.js"></script>
+    <script type="module" src="main.js"></script>
+</body>
+</html>

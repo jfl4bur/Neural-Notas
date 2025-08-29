@@ -1,0 +1,1438 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap');
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --primary-bg: #0D0F12;
+    --secondary-bg: #1A1C20;
+    --glass-bg: rgba(26, 28, 32, 0.7);
+    --text-color: #a9a9b3;
+    --text-bright: #ffffff;
+    --accent-color: #00bfff; /* Deep Sky Blue */
+    --glow-color: rgba(0, 191, 255, 0.7);
+    --danger-color: #ff4d4d;
+    --border-color: rgba(0, 191, 255, 0.2);
+    --font-family: 'Poppins', sans-serif;
+
+    /* New 3D button colors */
+    --darker-accent-color: #0080b3;
+    --darker-danger-color: #cc3d3d;
+
+    /* Colores para las notas 3D */
+    --color-text-node: #00bfff; /* Azul */
+    --color-image-node: #4dff4d; /* Verde */
+    --color-video-node: #ffA500; /* Naranja */
+    --color-pdf-node: #ff4d4d;   /* Rojo */
+    --color-file-node: #a9a9b3;  /* Gris */
+}
+
+body.is-resizing {
+    cursor: col-resize;
+    user-select: none;
+}
+
+body {
+    background-color: var(--primary-bg);
+    font-family: var(--font-family);
+    color: var(--text-color);
+    overflow: hidden;
+    height: 100vh;
+}
+
+/* --- Custom Scrollbar --- */
+
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background-color: var(--accent-color);
+    border-radius: 4px;
+    border: 2px solid var(--secondary-bg);
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background-color: var(--glow-color);
+}
+
+/* --- Elementos Principales --- */
+
+#scene-canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 1;
+}
+
+.stars {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+}
+
+.star {
+    position: absolute;
+    background: white;
+    border-radius: 50%;
+    animation: twinkle 5s infinite alternate;
+}
+
+@keyframes twinkle {
+    0% { opacity: 0.1; }
+    100% { opacity: 0.7; }
+}
+
+/* --- Header --- */
+
+.header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: 100;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 2rem;
+    background: linear-gradient(180deg, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0) 100%);
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--text-bright);
+}
+
+.logo-icon {
+    width: 28px;
+    height: 28px;
+    background-color: var(--accent-color);
+    border-radius: 50%;
+    box-shadow: 0 0 15px var(--glow-color);
+}
+
+/* Header Right Controls */
+
+.header-right-controls {
+    display: flex;
+    align-items: center;
+    gap: 1rem; /* Adjust as needed */
+}
+
+/* --- Controles Inferiores --- */
+
+.bottom-controls {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    display: flex;
+    gap: 1rem;
+    z-index: 100;
+    /* background: var(--glass-bg); */
+    backdrop-filter: blur(10px);
+    /* border: 1px solid var(--border-color); */
+    padding: 0.8rem;
+    border-radius: 30px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+}
+
+.round-btn {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: transparent;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-color);
+
+    position: relative;
+    box-shadow: 0 4px 0 rgba(0, 191, 255, 0.3), 0 6px 12px rgba(0,0,0,0.3);
+    transform: translateY(0);
+}
+
+.round-btn:active {
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 rgba(0, 191, 255, 0.3), 0 3px 6px rgba(0,0,0,0.2);
+}
+
+.round-btn svg {
+    width: 24px;
+    height: 24px;
+}
+
+.round-btn:hover {
+    color: var(--text-bright);
+    background: var(--border-color);
+    filter: brightness(1.1);
+}
+
+.round-btn.active {
+    background: var(--accent-color);
+    color: var(--primary-bg);
+    box-shadow: 0 0 15px var(--glow-color), 0 2px 0 var(--darker-accent-color);
+    transform: translateY(0);
+}
+
+/* --- Modales --- */
+
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(8px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 110;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+}
+
+.modal-overlay:not(.hidden) {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.modal-content {
+    background: var(--secondary-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    width: 90%;
+    max-width: 550px;
+    padding: 1.5rem 2rem 2rem 2rem;
+    position: relative;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+    transform: scale(0.95);
+    transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease, height 0.3s ease, max-width 0.3s ease;
+    max-height: 85vh;
+    overflow-y: auto;
+}
+
+.modal-overlay:not(.hidden) .modal-content {
+    transform: scale(1);
+}
+
+.close-btn {
+    background: transparent;
+    border: 1px solid var(--accent-color);
+    border-radius: 50%;
+    color: var(--text-color);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    width: 32px;
+    height: 32px;
+    font-size: 1.5rem;
+}
+
+.close-btn:hover { 
+    color: var(--text-bright);
+    background: var(--danger-color);
+    border-color: var(--danger-color);
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start; /* Changed */
+    margin-bottom: 1.5rem;
+}
+
+.modal-header h2 {
+    margin-bottom: 0;
+    flex-grow: 1;
+    padding-top: 5px; /* Adjust to align with buttons */
+}
+
+.modal-header-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: -5px; /* Move buttons up */
+}
+
+.modal-view-options {
+    position: relative;
+}
+
+.options-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-color);
+    border-radius: 4px;
+    width: 32px;
+    height: 32px;
+    cursor: pointer;
+    font-size: 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.2s;
+}
+
+.options-btn:hover {
+    background-color: var(--glass-bg);
+}
+
+.options-menu {
+    position: absolute;
+    top: 120%;
+    right: 0;
+    background: var(--secondary-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 0.5rem;
+    z-index: 120;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    width: 150px;
+}
+
+.options-menu button {
+    background: none;
+    border: none;
+    color: var(--text-color);
+    padding: 0.5rem 1rem;
+    text-align: left;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: background-color 0.2s, color 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem; /* Increased gap */
+}
+
+.options-menu button:hover {
+    background-color: var(--glass-bg);
+    color: var(--text-bright);
+}
+
+.options-menu .check-mark {
+    visibility: hidden;
+    width: 16px;
+    height: 16px;
+    color: var(--accent-color);
+}
+
+.options-menu .check-mark svg {
+    width: 100%;
+    height: 100%;
+}
+
+.options-menu button.selected .check-mark {
+    visibility: visible;
+}
+
+.options-menu button.selected {
+    color: var(--text-bright);
+}
+
+/* Modal View Modes */
+
+.modal-overlay.align-right {
+    justify-content: flex-end;
+}
+
+.modal-content.modal-side {
+    width: 400px;
+    max-width: 80vw; /* Max width */
+    min-width: 25vw; /* Min width */
+    height: 100%;
+    max-height: 100vh;
+    border-radius: 16px 0 0 16px;
+    transform: translateX(100%);
+    transition: transform 0.3s ease, height 0.3s ease, max-width 0.3s ease; /* remove width transition */
+}
+
+.resizer {
+    width: 10px;
+    height: 100%;
+    position: absolute;
+    top: 0;
+    left: -5px;
+    cursor: col-resize;
+    z-index: 20;
+}
+
+.modal-overlay.align-right:not(.hidden) .modal-content.modal-side {
+    transform: translateX(0);
+}
+
+.modal-content.modal-fullscreen {
+    width: 100%;
+    height: 100%;
+    max-width: 100vw;
+    max-height: 100vh;
+    border-radius: 0;
+}
+
+/* Estilos de formularios en modales */
+
+.modal-content input[type="text"], .modal-content textarea {
+    width: 100%;
+    padding: 0.8rem 1rem;
+    background: var(--primary-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    color: var(--text-color);
+    margin-bottom: 1rem;
+    font-family: var(--font-family);
+    transition: border-color 0.3s;
+}
+
+.modal-content input[type="text"]:focus, .modal-content textarea:focus {
+    outline: none;
+    border-color: var(--accent-color);
+}
+
+#note-form textarea { height: 150px; resize: vertical; }
+
+/* --- File Upload & Preview Enhancements --- */
+
+.file-upload-area-modal {
+    border: 2px dashed var(--border-color);
+    border-radius: 8px;
+    padding: 0.8rem;
+    text-align: center;
+    cursor: pointer;
+    transition: background-color 0.3s, border-color 0.3s;
+    margin-bottom: 0.5rem; /* Reduced space */
+}
+
+.file-upload-area-modal.dragover {
+    background-color: var(--glass-bg);
+    border-color: var(--accent-color);
+}
+
+.file-upload-area-modal p { /* Changed from label to p */
+    display: block;
+    cursor: pointer;
+}
+
+.file-preview-modal {
+    position: relative; /* Needed for positioning the delete button */
+    margin-top: 0.5rem;
+}
+
+.file-preview-modal img, .file-preview-modal video, .file-preview-modal embed {
+    max-width: 100%;
+    border-radius: 8px;
+    max-height: 200px;
+    margin-top: 0.5rem;
+}
+
+.file-preview-modal.has-attachments {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 1rem;
+    margin-top: 0.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border-color);
+}
+
+.attachments-content {
+    margin-top: 1rem;
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 1rem;
+    margin-top: 1.5rem;
+}
+
+.modal-actions button {
+    padding: 0.7rem 1.5rem;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    font-family: var(--font-family);
+    transition: all 0.2s ease;
+
+    position: relative;
+    box-shadow: 0 6px 0 var(--darker-accent-color), 0 8px 15px rgba(0,0,0,0.3);
+    transform: translateY(0);
+}
+
+#save-note-btn {
+    background: var(--accent-color);
+    color: var(--primary-bg);
+    box-shadow: 0 6px 0 var(--darker-accent-color), 0 8px 15px rgba(0,0,0,0.3);
+}
+
+#save-note-btn:hover { filter: brightness(1.1); }
+
+#save-note-btn:active {
+    transform: translateY(3px);
+    box-shadow: 0 3px 0 var(--darker-accent-color), 0 4px 8px rgba(0,0,0,0.2);
+}
+
+#delete-note-btn {
+    background: var(--danger-color);
+    color: var(--text-bright);
+    box-shadow: 0 6px 0 var(--darker-danger-color), 0 8px 15px rgba(0,0,0,0.3);
+}
+
+#delete-note-btn:hover { filter: brightness(1.1); }
+
+#delete-note-btn:active {
+    transform: translateY(3px);
+    box-shadow: 0 3px 0 var(--darker-danger-color), 0 4px 8px rgba(0,0,0,0.2);
+}
+
+/* --- Enhanced Notes List --- */
+
+#notes-list {
+    list-style: none;
+    max-height: 65vh; /* Increased height */
+    overflow-y: auto;
+    border: none; /* Remove main border */
+    border-radius: 8px;
+    padding: 0.5rem;
+    /* padding-right: 1rem; */ /* Add padding for the scrollbar */
+    /* background-color: var(--primary-bg); */ /* Darker background for contrast */
+}
+
+.note-list-item {
+    background-color: var(--secondary-bg);
+    border: 1px solid var(--border-color);
+    border-left: 5px solid var(--node-color, var(--accent-color)); /* Use variable for color */
+    padding: 1.5rem; /* Increased padding */
+    border-radius: 10px; /* Slightly more rounded */
+    margin-bottom: 1rem; /* Space between items */
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem; /* Increased gap */
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1); /* Added elegant shadow */
+}
+
+.note-list-item:hover {
+    transform: translateY(-5px); /* More pronounced lift */
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2); /* Deeper shadow on hover */
+    border-color: var(--node-color, var(--accent-color));
+}
+
+.note-list-item.selected {
+    background: var(--glass-bg);
+    box-shadow: 0 0 20px var(--glow-color);
+    border-color: var(--node-color, var(--accent-color));
+}
+
+.note-list-item-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.note-list-item-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    background: none !important;
+}
+
+.note-list-item-icon svg {
+    width: 20px;
+    height: 20px;
+}
+
+.note-list-item-title {
+    font-size: 1.1em;
+    font-weight: 600;
+    color: var(--text-bright);
+    margin: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.note-list-item-content {
+    font-size: 0.9em;
+    color: var(--text-color);
+    line-height: 1.5;
+    margin: 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.note-list-item-meta {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    font-size: 0.8em;
+    color: var(--text-color);
+    margin-top: 0.5rem;
+    border-top: 1px solid var(--border-color);
+    padding-top: 0.75rem;
+}
+
+.note-list-item-meta .meta-tag {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    background-color: var(--primary-bg);
+    padding: 0.2rem 0.5rem;
+    border-radius: 12px;
+}
+
+.note-list-item-meta .meta-tag svg {
+    width: 14px;
+    height: 14px;
+    stroke-width: 2.5;
+}
+
+.note-list-item-date {
+    margin-left: auto;
+    font-style: italic;
+}
+
+.notes-list-empty {
+    text-align: center;
+    padding: 2rem;
+    color: var(--text-color);
+}
+
+/* Remove old list styles */
+
+#notes-list li {
+    padding: 7px;
+    /* border-bottom: none; */
+    white-space: normal;
+    overflow: visible;
+    text-overflow: initial;
+    background-color: var(--primary-bg);
+}
+
+#notes-list li:last-child { border-bottom: none; }
+
+#notes-list li:hover {background-color: #17181a;}
+
+#notes-list li.selected { background: transparent; color: inherit; font-weight: normal; }
+
+/* --- Info Box --- */
+
+#info-box {
+    position: fixed;
+    bottom: 2rem;
+    left: 2rem;
+    width: 320px;
+    background: var(--glass-bg);
+    backdrop-filter: blur(10px);
+    padding: 1.5rem;
+    border-radius: 16px;
+    border: 1px solid var(--border-color);
+    z-index: 100;
+    transition: opacity 0.3s, transform 0.3s;
+    transform: translateY(20px);
+    opacity: 0;
+    pointer-events: none;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+}
+
+#info-box:not(.hidden) {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+}
+
+#info-box .info-thumbnail {
+    width: 100%;
+    height: auto;
+    object-fit: cover;
+    border-radius: 8px;
+    margin-bottom: 1rem;
+    border: 1px solid var(--border-color);
+}
+
+#info-box h3 {
+    font-size: 1.1em;
+    color: var(--text-bright);
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+#info-box p {
+    font-size: 0.9em;
+    max-height: 100px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-bottom: 1rem;
+    line-height: 1.5;
+}
+
+#info-box .info-meta {
+    font-size: 0.85em;
+    border-top: 1px solid var(--border-color);
+    margin-top: 1rem;
+    padding-top: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+#info-box .meta-item {
+    display: flex;
+    justify-content: space-between;
+}
+
+#info-box .meta-item strong {
+    color: var(--text-color);
+    font-weight: 600;
+}
+
+#info-box .info-prompt {
+    font-size: 0.8em;
+    color: var(--accent-color);
+    text-align: center;
+    margin-top: 1rem;
+    border-top: 1px solid var(--border-color);
+    padding-top: 1rem;
+}
+
+.hidden {
+    display: none !important;
+}
+
+.custom-tooltip {
+    position: absolute;
+    background-color: var(--secondary-bg); /* Dark background */
+    color: var(--text-color); /* Light gray text */
+    border: 1px solid var(--accent-color); /* More vibrant accent color border */
+    border-radius: 6px; /* Slightly less rounded */
+    padding: 8px 12px;
+    font-size: 0.85em;
+    white-space: nowrap;
+    z-index: 120;
+    display: none;
+    /* Enhanced 3D box-shadow */
+    box-shadow: 0 8px 16px rgba(0,0,0,0.5), 0 0 0 1px rgba(0, 191, 255, 0.1); /* Deeper shadow and subtle border glow */
+    transform: translateX(-50%) translateY(-5px); /* Lift slightly */
+    backdrop-filter: blur(5px); /* Glassmorphism effect */
+    transition: transform 0.2s ease-out, box-shadow 0.2s ease-out; /* Add transition for smooth effect */
+}
+
+.custom-tooltip::before { /* Outer triangle for border */
+    content: '';
+    position: absolute;
+    top: 100%; /* Position at the bottom edge of the tooltip */
+    left: 50%;
+    transform: translateX(-50%); /* Center horizontally */
+    border-width: 10px; /* Increased size of the arrow */
+    border-style: solid;
+    border-color: var(--accent-color) transparent transparent transparent; /* Only top border is visible, pointing down */
+    z-index: 1; /* Ensure it's above the tooltip's shadow */
+}
+
+.custom-tooltip::after { /* Inner triangle for background */
+    content: '';
+    position: absolute;
+    top: 100%; /* Position at the bottom edge of the tooltip */
+    left: 50%;
+    transform: translateX(-50%); /* Center horizontally */
+    border-width: 9px; /* Slightly smaller than border triangle */
+    border-style: solid;
+    border-color: var(--secondary-bg) transparent transparent transparent; /* Match tooltip background */
+    z-index: 2; /* Above the border triangle */
+    margin-top: -1px; /* Adjust to sit perfectly on border */
+}
+
+.hover-tooltip {
+    padding: 10px 16px;
+    font-size: 1em;
+}
+
+.info-thumbnail.file-icon, .file-preview-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3em; /* Adjust size as needed */
+    color: var(--text-color);
+    background: var(--secondary-bg);
+    height: 160px; /* Same height as image/video thumbnails */
+    border-radius: 8px;
+    margin-bottom: 1rem;
+    border: 1px solid var(--border-color);
+}
+
+.file-preview-icon {
+    height: 100px; /* Smaller for modal preview */
+    font-size: 2em;
+}
+
+.file-preview-link {
+    display: block;
+    text-align: center;
+    margin-top: 0.5rem;
+    color: var(--accent-color);
+    text-decoration: none;
+    font-size: 0.9em;
+}
+
+.file-preview-link:hover {
+    text-decoration: underline;
+}
+
+/* --- File Upload & Preview Enhancements --- */
+
+#file-upload-area {
+    border: 2px dashed var(--border-color);
+    border-radius: 8px;
+    padding: 0.8rem;
+    text-align: center;
+    cursor: pointer;
+    transition: background-color 0.3s, border-color 0.3s;
+}
+
+#file-upload-area.dragover {
+    background-color: var(--glass-bg);
+    border-color: var(--accent-color);
+}
+
+#file-upload-area label {
+    display: block;
+    cursor: pointer;
+}
+
+#file-preview {
+    position: relative; /* Needed for positioning the delete button */
+    margin-top: 0.5rem;
+}
+
+.delete-attachment-btn {
+    position: absolute;
+    top: -10px;
+    right: -10px;
+    width: 28px;
+    height: 28px;
+    background: var(--danger-color);
+    color: white;
+    border: 2px solid var(--primary-bg);
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2em;
+    line-height: 1;
+    z-index: 10;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+    transition: transform 0.2s;
+}
+
+.delete-attachment-btn:hover {
+    transform: scale(1.1);
+}
+
+/* --- Multi-file Previews --- */
+
+#file-preview.has-attachments {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 1rem;
+    margin-top: 0.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border-color);
+}
+
+.attachment-preview-item {
+    position: relative;
+    background: var(--primary-bg);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.attachment-preview-item .delete-attachment-btn {
+    top: 5px;
+    right: 5px;
+    width: 24px;
+    height: 24px;
+    font-size: 1em;
+}
+
+.attachment-preview-content img, .attachment-preview-content video {
+    width: 100%;
+    height: 100px;
+    object-fit: cover;
+}
+
+.attachment-preview-content .file-preview-icon {
+    height: 80px;
+    font-size: 1.5em;
+    margin-bottom: 0;
+}
+
+.attachment-preview-content a {
+    text-decoration: none;
+    color: var(--text-color);
+    display: block;
+    height: 100%;
+    transition: background-color 0.2s;
+}
+
+.attachment-preview-content a:hover {
+    background: var(--glass-bg);
+}
+
+.info-attachments-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.info-attachments-grid .info-thumbnail {
+    height: 100px;
+    margin-bottom: 0;
+}
+
+.info-thumbnail-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100px;
+    background: var(--primary-bg);
+    color: var(--text-color);
+    border-radius: 8px;
+    font-size: 0.9em;
+}
+
+.info-attachments-grid .info-thumbnail img,
+.info-attachments-grid .info-thumbnail video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 8px;
+}
+
+.info-attachments-grid .info-thumbnail .file-preview-icon {
+    width: 100%;
+    height: 100%;
+    margin-bottom: 0;
+    font-size: 2.5em;
+}
+
+/* --- Info Box Toggle --- */
+
+.info-toggle summary {
+    list-style: none; /* Remove default triangle */
+    cursor: pointer;
+    outline: none;
+}
+
+.info-toggle summary::-webkit-details-marker {
+    display: none; /* Remove default triangle for Chrome/Safari */
+}
+
+.info-toggle summary .meta-item {
+    position: relative;
+    padding-right: 20px; /* Space for the new icon */
+}
+
+.info-toggle summary .meta-item::after {
+    content: '▶';
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 0.8em;
+    transition: transform 0.2s;
+}
+
+.info-toggle[open] summary .meta-item::after {
+    transform: translateY(-50%) rotate(90deg); /* Point down when open */
+}
+
+.info-toggle .info-attachments-grid {
+    margin-top: 1rem;
+}
+
+.info-connections-list {
+    list-style: none;
+    padding: 0.5rem 0 0 0.5rem;
+    margin-top: 0.5rem;
+    border-top: 1px solid var(--border-color);
+}
+
+.info-connections-list li {
+    padding: 0.4rem 0.8rem;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 0.2s, filter 0.2s;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.5rem; /* Added vertical spacing */
+}
+
+.info-connections-list li:hover {
+    background-color: var(--connection-color-hover); /* Use the new hover variable */
+    color: var(--text-bright);
+    filter: brightness(1.5);
+}
+
+.info-connections-list li .edit-icon {
+    font-size: 0.9em;
+    color: var(--accent-color);
+    cursor: pointer;
+    opacity: 1; /* Visible by default */
+    pointer-events: auto; /* Clickable by default */
+    transition: opacity 0.2s, background-color 0.2s, border-radius 0.2s; /* Added transitions */
+    margin-left: 0.5rem; /* Space between text and icon */
+    display: inline-flex; /* To allow background and border-radius */
+    align-items: center;
+    justify-content: center;
+    width: 24px; /* Adjust size as needed */
+    height: 24px; /* Adjust size as needed */
+}
+
+.info-connections-list li:hover .edit-icon { /* Changed selector */
+    opacity: 1; /* Visible on hover */
+    pointer-events: auto; /* Clickable on hover */
+    background-color: var(--edit-icon-hover-bg); /* Use the new variable */
+    border-radius: 7%; /* Changed border-radius */
+}
+
+#connect-to-note-section {
+    margin-top: 1rem;
+    margin-bottom: 1rem;
+}
+
+#connect-to-note-select {
+    width: 100%;
+    padding: 0.6rem 1rem;
+    background: var(--primary-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    color: var(--text-color);
+    font-family: var(--font-family);
+    appearance: none; /* Remove default select arrow */
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    background-image: url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%20viewBox%3D%220%200%20292.4%20292.4%22%3E%3Cpath%20fill%3D%22%23a9a9b3%22%20d%3D%22M287%20197.1L159.1%2069.2c-3.7-3.7-9.7-3.7-13.4%200L5.4%20197.1c-3.7%203.7-3.7%209.7%200%2013.4s9.7%203.7%2013.4%200l127.3-127.3L273.6%20210.5c3.7%203.7%209.7%203.7%2013.4%200s3.7-9.7%200-13.4z%22%2F%3E%3C%2Fsvg%3E'); /* Custom arrow */
+    background-repeat: no-repeat;
+    background-position: right 0.7em top 50%, 0 0;
+    background-size: 0.65em auto, 100%;
+    cursor: pointer;
+}
+
+#connect-to-note-select:focus {
+    outline: none;
+    border-color: var(--accent-color);
+}
+
+.attachments-content {
+    margin-top: 1rem;
+}
+
+/* Adjustments for file-upload-area and file-preview within the modal's attachments section */
+
+.file-upload-area-modal {
+    margin-bottom: 0.5rem; /* Reduce space below upload area */
+}
+
+.file-preview-modal {
+    margin-top: 0.5rem; /* Reduce space above file preview */
+}
+
+.file-preview-modal.has-attachments {
+    margin-top: 0.5rem; /* Ensure consistent spacing when attachments are present */
+}
+
+/* Adjust spacing between attachments and connections sections */
+
+.attachments-section {
+    margin-bottom: 0.5rem; /* Reduce space below the attachments section */
+}
+
+#note-connections-display {
+    margin-top: 0.5rem; /* Reduce space above the connections section */
+}
+
+/* Add borders and spacing to modal sections */
+
+#note-modal #note-connections-display details {
+    border-top: 1px solid var(--border-color);
+    padding-top: 1rem;
+    margin-top: 1rem; /* Adjust as needed to match info-box spacing */
+}
+
+/* Adjustments for the first section in the modal if it has a border-top */
+
+#note-modal #attachments-toggle {
+    margin-top: 1.5rem; /* To match the info-box's info-meta margin-top */
+}
+
+/* Align meta-item content in modal */
+
+.modal-content .meta-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center; /* Added to vertically align items */
+}
+
+/* Styles for attachment previews with icons */
+
+.attachment-link {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+}
+
+.attachment-preview-thumbnail {
+    position: relative;
+    width: 100%;
+    height: 200px; /* Consistent height for thumbnails */
+    overflow: hidden;
+    border-radius: 8px;
+    background-color: var(--primary-bg); /* Or a suitable background */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--border-color);
+}
+
+.attachment-preview-thumbnail img,
+.attachment-preview-thumbnail video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 8px;
+}
+
+.attachment-type-icon {
+    position: absolute;
+    top: 5px;
+    left: 5px; /* Changed from right to left */
+    background-color: rgba(0, 0, 0, 0.6);
+    border-radius: 50%;
+    padding: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--accent-color);
+    font-size: 1.2em; /* Adjust size of the icon */
+}
+
+.attachment-type-icon svg {
+    width: 18px; /* Smaller SVG size for the overlay icon */
+    height: 18px;
+}
+
+.file-preview-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    font-size: 3em; /* Larger icon for placeholder */
+    color: var(--text-color);
+}
+
+.file-preview-placeholder svg {
+    width: 60px; /* Adjust size for placeholder SVG */
+    height: 60px;
+}
+
+/* Adjustments for existing classes to integrate new structure */
+
+.file-preview-modal.has-attachments .attachment-preview-item {
+    /* Ensure existing grid layout works with new item structure */
+    display: flex;
+    flex-direction: column;
+}
+
+.info-attachments-grid .info-thumbnail {
+    /* Ensure info box thumbnails also use the new structure */
+    height: auto; /* Let content define height */
+}
+
+.info-attachments-grid .info-thumbnail .attachment-preview-thumbnail {
+    height: 100px; /* Maintain consistent height in info box grid */
+}
+
+/* Options Modal Specific Styling */
+
+#options-modal .modal-content {
+    position: fixed; /* Use fixed positioning for right alignment */
+    top: 0;
+    right: 0;
+    width: 350px; /* Adjust width as needed */
+    max-width: 90vw;
+    height: 100vh; /* Full height */
+    border-radius: 16px 0 0 16px; /* Rounded on left, sharp on right */
+    transform: translateX(100%); /* Start off-screen to the right */
+    transition: transform 0.3s ease;
+    padding: 1.5rem; /* Consistent padding */
+    box-shadow: -5px 0 20px rgba(0,0,0,0.3); /* Shadow on the left side */
+    overflow-y: auto; /* Enable scrolling for content */
+}
+
+#options-modal.modal-overlay:not(.hidden) .modal-content {
+    transform: translateX(0); /* Slide in from the right */
+}
+
+#options-modal .modal-header {
+    margin-bottom: 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-right: 3rem; /* Add padding to the right to make space for the close button */
+}
+
+#options-modal-close-btn {
+    position: absolute;
+    top: 1.5rem; /* Align with the top padding of modal-content */
+    right: 1.5rem; /* Align with the right padding of modal-content */
+    z-index: 120; /* Ensure it's above other content */
+    box-shadow: 0 2px 5px rgba(0,0,0,0.3); /* Added for floating effect */
+}
+
+#options-modal .modal-header h2 {
+    font-size: 1.1rem; /* Matches logo */
+    font-weight: 600; /* Matches logo */
+    color: var(--text-bright); /* Matches logo */
+    font-family: var(--font-family); /* Ensures Poppins */
+    border-bottom: 1px solid var(--accent-color); /* Blue separation line */
+    padding-bottom: 0.5rem; /* Space above line */
+    margin-bottom: 1rem; /* Space below line */
+    flex-grow: 1; /* Allow title to take space */
+}
+
+#options-modal .modal-header h2 svg {
+    width: 1.1em; /* Make icon size relative to font size */
+    height: 1.1em;
+    vertical-align: middle; /* Align with text vertically */
+    margin-right: 0.5rem; /* Space between icon and text */
+}
+
+#options-modal .modal-body {
+    padding-top: 1rem;
+}
+
+/* Toggle Switch Styling */
+
+.toggle-switch {
+    position: relative;
+    display: inline-block;
+    width: 60px;
+    height: 24px;
+    margin-right: 1rem; /* Add space between text and toggle */
+}
+
+.toggle-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: var(--primary-bg); /* Off state background */
+    border: 2px solid var(--border-color); /* Borde más visible */
+    transition: .4s;
+    border-radius: 12px; /* Rounded slider */
+    /* New 3D styles for the track */
+    box-shadow: inset 0 3px 6px rgba(0,0,0,0.3), 0 2px 4px rgba(0,0,0,0.2); /* Sombras más fuertes */
+}
+
+.slider:before {
+    position: absolute;
+    content: "";
+    height: 14px;
+    width: 14px;
+    left: 5px;
+    bottom: 4px;
+    background-color: var(--text-color); /* Handle color */
+    transition: .4s;
+    border-radius: 50%; /* Circular handle */
+    /* New 3D styles for the handle */
+    box-shadow: 0 3px 8px rgba(0,0,0,0.4), 0 0 0 2px rgba(255,255,255,0.1); /* Sombras más fuertes y borde blanco */
+}
+
+input:checked + .slider {
+    background-color: var(--accent-color); /* On state background */
+    border-color: var(--accent-color);
+    /* Adjust shadow for checked state */
+    box-shadow: inset 0 3px 6px rgba(0,0,0,0.3), 0 2px 4px rgba(0,0,0,0.2); /* Sombras más fuertes */
+}
+
+input:focus + .slider {
+    box-shadow: 0 0 1px var(--accent-color);
+}
+
+input:checked + .slider:before {
+    transform: translateX(33px); /* Move handle to the right */
+    background-color: var(--primary-bg); /* Handle color when checked */
+    /* Adjust shadow for checked state handle */
+    box-shadow: 0 3px 8px rgba(0,0,0,0.4), 0 0 0 2px rgba(0,0,0,0.1); /* Sombras más fuertes y borde oscuro */
+}
+
+/* New style for aligning export/import buttons and label */
+.options-section-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem; /* Consistent spacing */
+    padding: 0.8rem 0; /* Consistent padding with option-item */
+    border-bottom: 1px solid rgba(255,255,255,0.05); /* Consistent separator */
+}
+
+.options-section-row .buttons-container {
+    display: flex;
+    gap: 0.5rem;
+}
+
+/* Option Item Layout */
+
+.option-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between; /* Align text and toggle */
+    margin-bottom: 1rem;
+    padding: 0.8rem 0;
+    border-bottom: 1px solid rgba(255,255,255,0.05); /* Subtle separator */
+}
+
+.option-item:last-child {
+    border-bottom: none; /* No border for the last item */
+}
+
+.option-item span {
+    font-size: 0.9em;
+    color: var(--text-bright);
+    flex-grow: 1; /* Allow text to take available space */
+}
+
+/* New styles for expandable option groups */
+
+.options-group-toggle summary {
+    list-style: none;
+    cursor: pointer;
+    outline: none;
+    padding: 0.8rem 0;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: var(--text-bright);
+    font-weight: 600;
+}
+
+.options-group-toggle summary::-webkit-details-marker {
+    display: none;
+}
+
+.options-group-toggle summary::after {
+    content: '▶';
+    font-size: 0.8em;
+    transition: transform 0.2s;
+}
+
+.options-group-toggle[open] summary::after {
+    transform: rotate(90deg);
+}
+
+.options-group-toggle .option-item {
+    padding-left: 1rem;
+}
+
+/* Estilos para la sección expandible "Mapa 3D" */
+
+.map-options-toggle summary {
+    list-style: none;
+    cursor: pointer;
+    outline: none;
+    padding: 0.4rem 0.8rem; /* Similar a .info-connections-list li */
+    border-radius: 4px; /* Similar a .info-connections-list li */
+    transition: background-color 0.2s, filter 0.2s; /* Similar a .info-connections-list li */
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.5rem; /* Similar a .info-connections-list li */
+    background-color: rgb(18 18 18 / 78%); /* Nuevo fondo */
+    /* border: 1px solid var(--border-color); */ /* Borde general */
+    border-left: 5px solid #60a5fa; /* Borde izquierdo con el nuevo color */
+    color: #60a5fa; /* Color de texto */
+    font-weight: 600; /* Negrita para el título */
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2); /* Sombra sutil */
+}
+
+.map-options-toggle summary::-webkit-details-marker {
+    display: none;
+}
+
+.map-options-toggle summary::after {
+    content: '▶';
+    font-size: 0.8em;
+    transition: transform 0.2s;
+    margin-left: 0.5rem; /* Espacio entre el texto y la flecha */
+}
+
+.map-options-toggle[open] summary::after {
+    transform: rotate(90deg);
+}
+
+.map-options-toggle summary:hover {
+    background-color: var(--glass-bg); /* Efecto hover similar */
+    filter: brightness(1.1);
+}
+
+/* Ajuste para los items dentro de esta sección */
+
+.map-options-toggle .option-item {
+    padding-left: 1rem; /* Indentar los items dentro de la sección */
+    border-bottom: none; /* Eliminar el borde inferior de los items si ya lo tiene el summary */
+}
+
+.map-options-toggle .option-item:last-child {
+    margin-bottom: 0; /* Eliminar margen inferior del último item */
+}

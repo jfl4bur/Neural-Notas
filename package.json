@@ -1,0 +1,28 @@
+{
+  "name": "neural-notes-3d",
+  "version": "1.0.0",
+  "description": "Una aplicación de notas 3D con backend Express y frontend Three.js",
+  "main": "backend/server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node backend/server.js",
+    "test": "node backend/tests/api.test.js"
+  },
+  "keywords": [
+    "3d",
+    "notes",
+    "neural",
+    "threejs",
+    "express"
+  ],
+  "author": "Gemini",
+  "license": "ISC",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "easymde": "^2.20.0",
+    "express": "^4.19.2",
+    "marked": "^16.2.1",
+    "multer": "^1.4.5-lts.1",
+    "sqlite3": "^5.1.7"
+  }
+}
